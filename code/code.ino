@@ -42,6 +42,7 @@ void setup() {
   }
 
   server.on("/", handleRoot);
+  server.on("/glass.js", handleGlassJs);   // 液态玻璃库（gzip，见 web_glass.h）
   server.on("/login", handleLogin);
   server.on("/logout", handleLogout);
   server.on("/provision", handleProvisionPage);

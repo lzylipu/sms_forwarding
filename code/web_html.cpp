@@ -143,10 +143,88 @@ pre.log{min-height:240px;max-height:58vh;overflow:auto}
 input[type=file]{width:100%;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--field);color:var(--muted);font:inherit;cursor:pointer}
 input[type=file]::file-selector-button{margin-right:12px;padding:7px 14px;border:1px solid var(--accent);border-radius:9px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 input[type=file]:hover{border-color:var(--accent)}
+
+/* ===== 液态玻璃外壳 =====
+   材质交给 WebGL 折射层，DOM 只负责排版；原来的 backdrop-filter 毛玻璃全部撤掉。
+   浅色=亮壁纸 + 深字，深色=压暗壁纸 + 白字，主题切换是真的换一套材质。 */
+:root{
+  --ink:#14243c;
+  --muted:rgba(20,36,60,.66);
+  --line:rgba(255,255,255,.46);
+  --glass:transparent;
+  --fill:rgba(255,255,255,.34);
+  --field:rgba(255,255,255,.56);
+  --stage:#dfe8f2;
+  --lg-scrim:linear-gradient(180deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.06) 100%);
+  --lg-filter:saturate(1.04) brightness(1.04);
+}
+:root[data-theme="dark"]{
+  --ink:#f7f8fb;
+  --muted:rgba(247,248,251,.72);
+  --line:rgba(255,255,255,.18);
+  --fill:rgba(255,255,255,.09);
+  --field:rgba(0,0,0,.26);
+  --stage:#050a14;
+  --lg-scrim:linear-gradient(180deg,rgba(3,7,16,.34) 0%,rgba(3,7,16,.56) 100%);
+  --lg-filter:saturate(.86) brightness(.56);
+}
+body{background:var(--stage)}
+
+/* 舞台：运行时用 canvas 画出来的背景图 + 一层压暗，玻璃层采样的是这张图 */
+.lg-root{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.lg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:var(--lg-filter);transition:filter .45s ease}
+.lg-scrim{position:absolute;inset:0;background:var(--lg-scrim);transition:background .45s ease}
+.lg-layer{position:absolute;clip-path:inset(0)}
+.shell{position:relative;z-index:1}
+
+/* 壳全透明：轮廓和材质都由透镜给 */
+aside,.pane{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.card,.tag,.facts div,.push-channel,pre,.msgitem{backdrop-filter:none}
+
+/* 桌面：外壳固定满屏、面板内部自己滚。透镜矩形才是稳的，
+   内容再长也不会把画布撑成几千像素高。 */
+@media(min-width:961px){
+  .shell{height:100vh;overflow:hidden}
+  main{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  .topbar{flex:none}
+  .pane.on{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+  aside{position:static;height:auto;max-height:calc(100vh - 24px);overflow-y:auto}
+}
+
+@media(max-width:960px){
+  /* 横向导航有 10 个按钮，grid 的 1fr 默认 min-width:auto 会按内容把整页撑宽
+     （原来手机上布局宽 545px，得缩小才能看全）。改成 minmax(0,1fr) 让导航自己滚。 */
+  .shell{grid-template-columns:minmax(0,1fr)}
+  aside{min-width:0;max-width:100%}
+  nav{max-width:100%}
+  aside,.pane{border-radius:20px}
+  nav button.on{background:transparent;color:var(--ink);transition:none}
+  nav button,.pane{-webkit-tap-highlight-color:transparent}
+}
+:root[data-theme="dark"] nav button.on .bdg{background:#fff;color:var(--accent)}
+
+/* 两套主题下的状态色 */
+.result.ok{background:rgba(52,199,89,.16);border-color:rgba(52,199,89,.34)}
+.result.bad{background:rgba(255,59,48,.14);border-color:rgba(255,59,48,.32)}
+.result.info{background:rgba(66,153,225,.14);border-color:rgba(66,153,225,.32)}
+:root[data-theme="dark"] .result.ok{color:#a6f5b8}
+:root[data-theme="dark"] .result.bad{color:#ffc0bb}
+:root[data-theme="dark"] .result.info{color:#cfe6ff}
+:root[data-theme="dark"] .toast{background:rgba(14,18,26,.94)}
+pre{background:var(--field)}
+
 </style>
 </head>
 <body>
-<div class="stage"></div>
+<div id="lgRoot" class="lg-root">
+  <img id="lgStage" class="lg-img" alt="" aria-hidden="true">
+  <div class="lg-scrim"></div>
+  <div id="lgAside" class="lg-layer"></div>
+  <div id="lgPane" class="lg-layer"></div>
+  <div id="lgBar" class="lg-layer"></div>
+  <div id="lgNav" class="lg-layer"></div>
+  <div id="lgBtn" class="lg-layer"></div>
+</div>
 <div class="shell">
 <aside>
   <div class="brand">
@@ -806,6 +884,7 @@ document.addEventListener('DOMContentLoaded',function(){
   setInterval(function(){if(cur==='home')loadRecent();},15000);
 });
 </script>
+<script type="module" src="/glass.js"></script>
 </body>
 </html>
 )rawliteral";

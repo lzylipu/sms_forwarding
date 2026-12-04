@@ -1,5 +1,6 @@
 #include "web_handlers.h"
 #include "web_html.h"
+#include "web_glass.h"
 #include "config.h"
 #include "modem.h"
 #include "push.h"
@@ -341,6 +342,16 @@ static void applyPlaceholders(String& s, String* vals) {
   for (int i = 0; i < PH_COUNT; i++) s.replace(PH_KEYS[i], vals[i]);
 }
 
+// 液态玻璃库：以 gzip 形式发给浏览器（原文 120KB → 32KB，固件 app 区只剩 ~390KB）。
+// 页面里用 <script type="module" src="/glass.js">；内容随固件变，禁缓存避免新旧不匹配。
+void handleGlassJs() {
+  server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  server.sendHeader("Content-Encoding", "gzip");
+  server.setContentLength(GLASS_JS_GZ_LEN);
+  server.send(200, "text/javascript; charset=utf-8", "");
+  server.sendContent((const char*)GLASS_JS_GZ, GLASS_JS_GZ_LEN);
+}
+
 void handleRoot() {
   // 还没配网（首次开机或配网失败）时，根路径直接进配网页，不让用户面对一堆用不上的面板
   if (wifiInApMode() && !wifiPrefsSaved()) {
@@ -469,6 +480,9 @@ void handleRoot() {
   String carry = "";
   while (off < total) {
     size_t n = (total - off) > PAGE_CHUNK ? PAGE_CHUNK : (total - off);
+    // 块边界不能落在多字节 UTF-8 字符中间：原样切开会在页面上留半个汉字。
+    // 往后收到字符起始字节（首字节 0xC0 掩码不是 0x80）。
+    while (n > 1 && off + n < total && ((unsigned char)htmlPage[off + n] & 0xC0) == 0x80) n--;
     String seg = carry;
     carry = "";
     seg.concat(htmlPage + off, n);

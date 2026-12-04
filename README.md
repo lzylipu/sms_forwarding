@@ -145,9 +145,11 @@ arduino-cli compile --fqbn esp32:esp32:makergo_c3_supermini \
 
 ![WiFi 页 / WiFi](assets/wifi.png)
 
-- 浅色 / 深色双主题，22px 圆角毛玻璃面板
+- 浅色 / 深色双主题，液态玻璃外壳：材质由 WebGL 折射层绘制（不是 `backdrop-filter` 毛玻璃），22px 圆角
+- 背景壁纸在浏览器里用 canvas 现画（0 字节固件成本）：斜向光带 + 山脊剪影 + 低太阳，透镜扫过时能看出折射
+- 玻璃库 gzip 后 ~32KB 存进固件，页面用 `<script type="module" src="/glass.js">` 加载
 - 按钮统一 `auto-fit` 网格，不会出现「三个挤一排、第四个单独换行」
-- 手机端导航变成横向可滑动文字条，卡片单列
+- 手机端导航变成横向可滑动文字条，卡片单列；导航条和选中项是同一套玻璃透镜
 
 ---
 
@@ -233,8 +235,12 @@ sms_forwarding/
 │   ├── web_handlers.cpp/.h  # 路由与接口实现、会话认证、分块渲染
 │   ├── web_html.cpp         # 控制台页面（内联 CSS/JS，无 CDN）
 │   ├── web_pages_a.cpp      # 登录页 / 配网页
+│   ├── web_glass.h          # 自动生成：液态玻璃库 gzip 字节（scripts/gen_glass.py）
 │   └── partitions.csv       # 双系统槽分区表
-├── scripts/package.sh       # 编译产物 → 单个 sms_forwarding.bin
+├── scripts/
+│   ├── package.sh           # 编译产物 → 单个 sms_forwarding.bin
+│   ├── gen_glass.py         # 重新生成 code/web_glass.h
+│   └── glass/               # liquidglass.js + glass-init.js + glass.css（改样式改这里）
 ├── docs/
 │   ├── ARCHITECTURE.md      # 架构与模块说明
 │   ├── API.md               # HTTP 接口文档
