@@ -7,7 +7,7 @@ const char* htmlPage = R"rawliteral(<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="csrf" content="%CSRF%">
 <title>短信转发器</title>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="/logo.png">
 <style>
 :root{color-scheme:light;--ink:#1d1d1f;--muted:rgba(60,60,67,.65);--line:rgba(255,255,255,.55);--accent:#4299e1;--accent-ink:#fff;--ok:#34c759;--bad:#ff3b30;--warn:#ff9f0a;--glass:rgba(255,255,255,.46);--fill:rgba(255,255,255,.34);--field:rgba(255,255,255,.62);--stage:#edf2f7;--glow:linear-gradient(140deg,#a0aec0 0%,#cbd5e0 45%,#edf2f7 100%)}
 :root[data-theme="dark"]{color-scheme:dark;--ink:#f5f5f7;--muted:rgba(235,235,245,.62);--line:rgba(255,255,255,.12);--accent:#4299e1;--accent-ink:#fff;--glass:rgba(18,22,28,.55);--fill:rgba(255,255,255,.06);--field:rgba(0,0,0,.28);--stage:#0b1220;--glow:linear-gradient(140deg,#1a365d 0%,#2a4365 45%,#1a202c 100%)}
@@ -20,8 +20,8 @@ aside{margin:12px;padding:16px 12px;border-radius:22px;background:var(--glass);b
 .brand .mark{flex:none}
 .brand .bt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .brand .theme{flex:none}
-.mark{width:34px;height:34px;border-radius:11px;background:var(--accent);display:grid;place-items:center;flex:none}
-.mark svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mark{width:36px;height:36px;border-radius:50%;flex:none;overflow:hidden;background:none}
+.mark img{width:100%;height:100%;object-fit:contain;display:block}
 .brand h1{font-size:15px;margin:0;line-height:1.2;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand p{margin:0;color:var(--muted);font-size:9.5px;line-height:1.2;letter-spacing:.9px;white-space:nowrap;text-transform:uppercase}
 .theme{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--fill);color:var(--ink);padding:0;display:grid;place-items:center;cursor:pointer}
@@ -230,7 +230,7 @@ pre{background:var(--field)}
 <div class="shell">
 <aside>
   <div class="brand">
-    <div class="mark"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5z"/><path d="M8 9h8M8 12h5"/></svg></div>
+    <div class="mark"><img src="/logo.png" alt="ESP 短信转发器"></div>
     <div class="bt"><h1>短信转发器</h1><p>SMS FORWARDER</p></div>
     <button class="theme" onclick="tt()" title="切换深浅色"><svg viewBox="0 0 24 24" id="ti"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   </div>

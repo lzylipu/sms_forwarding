@@ -1,15 +1,26 @@
 # 📨 短信转发器 / SMS Forwarder
 
-> 一块 ESP32-C3 + 一张流量卡，把手机短信自动推到微信 / 邮件 / Webhook。
-> An ESP32-C3 board with a 4G module that forwards incoming SMS to WeChat, email or any webhook.
+<p align="center">
+  <img src="assets/logo.png" width="180" alt="ESP 短信转发器">
+</p>
+
+<p align="center">
+  <b>一块 ESP32-C3 + 一张流量卡，把手机短信自动推到微信 / 邮件 / Webhook。</b><br>
+  An ESP32-C3 board with a 4G module that forwards incoming SMS to WeChat, email or any webhook.
+</p>
+
+<p align="center">
+  <a href="README_EN.md">English</a> ·
+  <a href="#-简介--overview">简介</a> ·
+  <a href="#-快速开始--quick-start">快速开始</a> ·
+  <a href="#-故障排查--troubleshooting">故障排查</a>
+</p>
 
 ![status](https://img.shields.io/badge/status-active-success)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![platform](https://img.shields.io/badge/platform-ESP32--C3-red)
-![firmware](https://img.shields.io/badge/firmware-2.1.6-brightgreen)
-![ui](https://img.shields.io/badge/UI-glassmorphism-4299e1)
-
-**[中文](#-简介--overview) · [English](README_EN.md)**
+![firmware](https://img.shields.io/badge/firmware-2.3.1-brightgreen)
+![ui](https://img.shields.io/badge/UI-liquid--glass-4299e1)
 
 ![首页 / Dashboard](assets/home.png)
 
@@ -245,12 +256,13 @@ sms_forwarding/
 │   ├── gen_wallpaper_header.py  # 壁纸 JPEG → code/web_wall.h
 │   ├── sync_glass_css.py    # glass.css → 三个页面字符串（改样式后必跑）
 │   ├── patch_glass_edge.py  # 给 liquidglass.js 打"去双层描边"补丁（幂等）
+│   ├── gen_logo.py          # 徽章图 → assets/logo*.png + code/logo_png.h
 │   └── glass/               # liquidglass.js + glass-init.js + glass.css + wallpaper.jpg（改样式改这里）
 ├── docs/
 │   ├── ARCHITECTURE.md      # 架构与模块说明
 │   ├── API.md               # HTTP 接口文档
 │   └── REVIEW.md            # 代码审查报告（缺陷清单 + 验证证据 + 已知限制）
-├── assets/                  # 文档截图
+├── assets/                  # 文档截图 + logo（logo.png / logo-mark.png / logo-social.png）
 └── .github/workflows/build.yml
 ```
 
@@ -297,6 +309,19 @@ python3 scripts/gen_wallpaper_header.py  # → code/web_wall.h
 | 改了 `glass.css` 页面没变化 | CSS 是内联在三个 `.cpp` 的 raw string 里，不是独立文件 | `python3 scripts/sync_glass_css.py` |
 | 浅色主题"亮瞎眼" | 照片壁纸被硬提亮，天光本来就 230，再乘 1.35 就削平到 255 | 用 `tone_map(lo,hi)` 压进固定亮度带，别用 `brightness` 乘法 |
 | 面板像"罩了一层白纱"、背景糊 | `blurAmount` 过大（0.10 在大面板上糊掉整张壁纸） | 大面板 0.05，细条（导航/顶栏）0.07~0.09 |
+
+### 图标与 favicon
+
+页面左上角品牌位和浏览器标签页共用同一个 `/logo.png`（96×96 圆形成体，4KB，编在 `code/logo_png.h` 里，由 `handleLogo()` 发）。完整带横幅的徽章只放仓库 `assets/logo.png`（512px，README 顶部用）和 `assets/logo-social.png`（1280×640，GitHub 仓库社交预览图）。
+
+改图流程：
+
+```bash
+python3 scripts/gen_logo.py /path/to/新徽章.png   # 自动抠白底、圆形裁切、生成各尺寸 + 刷 logo_png.h
+# 然后正常编译即可（web_handlers.cpp 已 include logo_png.h）
+```
+
+裁切规则写在脚本里：用"最宽一行"定徽章圆心与半径，取 0.664R 的内切圆，圆下缘刚好落在横幅之前——横幅那行小字在 36px 下必然糊成白点，留着只会显脏。
 
 ### 运行问题
 

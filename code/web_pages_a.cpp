@@ -7,7 +7,7 @@ const char* loginPage = R"loginhtml(<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>登录 · 短信转发器</title>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="/logo.png">
 <style>
 :root{color-scheme:light;--ink:#1d1d1f;--muted:rgba(60,60,67,.65);--line:rgba(255,255,255,.55);--accent:#4299e1;--accent-ink:#fff;--ok:#34c759;--bad:#ff3b30;--warn:#ff9f0a;--glass:rgba(255,255,255,.46);--fill:rgba(255,255,255,.34);--field:rgba(255,255,255,.62);--stage:#edf2f7;--glow:linear-gradient(140deg,#a0aec0 0%,#cbd5e0 45%,#edf2f7 100%)}
 :root[data-theme="dark"]{color-scheme:dark;--ink:#f5f5f7;--muted:rgba(235,235,245,.62);--line:rgba(255,255,255,.12);--glass:rgba(18,22,28,.55);--fill:rgba(255,255,255,.06);--field:rgba(0,0,0,.28);--stage:#0b1220;--glow:linear-gradient(140deg,#1a365d 0%,#2a4365 45%,#1a202c 100%)}
@@ -16,8 +16,8 @@ body{margin:0;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"S
 .stage{position:fixed;inset:0;z-index:-1;background:var(--glow)}
 .box{width:min(380px,100%);background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:26px 24px;backdrop-filter:blur(28px) saturate(160%);box-shadow:0 24px 64px -16px rgba(0,0,0,.28)}
 .brand{display:flex;gap:12px;align-items:center;margin:0 0 20px}
-.mark{width:44px;height:44px;border-radius:14px;background:var(--accent);display:grid;place-items:center;flex:none}
-.mark svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mark{width:48px;height:48px;border-radius:50%;flex:none;overflow:hidden;background:none}
+.mark img{width:100%;height:100%;object-fit:contain;display:block}
 .brand h1{font-size:17px;margin:0}.brand p{margin:0;color:var(--muted);font-size:12px}
 label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
 input{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;background:var(--field);color:var(--ink);margin-bottom:12px}
@@ -113,7 +113,7 @@ pre{background:var(--field)}
 <button class="theme" onclick="tt()" title="切换深浅色"><svg id="ti" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg></button>
 <form class="box" id="f" onsubmit="return go(event)">
   <div class="brand">
-    <div class="mark"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5z"/><path d="M8 9h8M8 12h5"/></svg></div>
+    <div class="mark"><img src="/logo.png" alt="ESP 短信转发器"></div>
     <div><h1>短信转发器</h1><p>SMS FORWARDER · 管理登录</p></div>
   </div>
   <label for="u">账号</label>
@@ -155,7 +155,7 @@ const char* provisionPage = R"provhtml(<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>配网 · 短信转发器</title>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="/logo.png">
 <style>
 :root{color-scheme:light;--ink:#1d1d1f;--muted:rgba(60,60,67,.65);--line:rgba(255,255,255,.55);--accent:#4299e1;--ok:#34c759;--bad:#ff3b30;--glass:rgba(255,255,255,.46);--fill:rgba(255,255,255,.34);--field:rgba(255,255,255,.62);--stage:#edf2f7;--glow:linear-gradient(140deg,#a0aec0 0%,#cbd5e0 45%,#edf2f7 100%)}
 :root[data-theme="dark"]{color-scheme:dark;--ink:#f5f5f7;--muted:rgba(235,235,245,.62);--line:rgba(255,255,255,.12);--glass:rgba(18,22,28,.55);--fill:rgba(255,255,255,.06);--field:rgba(0,0,0,.28);--stage:#0b1220;--glow:linear-gradient(140deg,#1a365d 0%,#2a4365 45%,#1a202c 100%)}

@@ -1,15 +1,26 @@
 # 📨 SMS Forwarder
 
-> An ESP32-C3 board with a 4G module that forwards incoming SMS to WeChat, email or any webhook.
-> 一块 ESP32-C3 + 一张流量卡，把手机短信自动推到微信 / 邮件 / Webhook。
+<p align="center">
+  <img src="assets/logo.png" width="180" alt="ESP SMS Forwarder">
+</p>
+
+<p align="center">
+  <b>An ESP32-C3 board with a 4G module that forwards incoming SMS to WeChat, email or any webhook.</b><br>
+  一块 ESP32-C3 + 一张流量卡，把手机短信自动推到微信 / 邮件 / Webhook。
+</p>
+
+<p align="center">
+  <a href="README.md">中文</a> ·
+  <a href="#-overview">Overview</a> ·
+  <a href="#-quick-start">Quick start</a> ·
+  <a href="#-troubleshooting">Troubleshooting</a>
+</p>
 
 ![status](https://img.shields.io/badge/status-active-success)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![platform](https://img.shields.io/badge/platform-ESP32--C3-red)
-![firmware](https://img.shields.io/badge/firmware-2.1.6-brightgreen)
-![ui](https://img.shields.io/badge/UI-glassmorphism-4299e1)
-
-**[English](#-overview) · [中文](README.md)**
+![firmware](https://img.shields.io/badge/firmware-2.3.1-brightgreen)
+![ui](https://img.shields.io/badge/UI-liquid--glass-4299e1)
 
 ![Dashboard](assets/home.png)
 

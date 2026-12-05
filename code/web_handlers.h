@@ -28,6 +28,7 @@ void authSessionInvalidateAll();
 void handleRoot();
 void handleGlassJs();
 void handleWallpaper();
+void handleLogo();
 void handleToolsPage();
 void handleSave();
 void handleQuery();

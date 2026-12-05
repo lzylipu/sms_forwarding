@@ -2,6 +2,7 @@
 #include "web_html.h"
 #include "web_glass.h"
 #include "web_wall.h"
+#include "logo_png.h"
 #include "config.h"
 #include "modem.h"
 #include "push.h"
@@ -356,6 +357,15 @@ void handleGlassJs() {
 // 液态玻璃背景壁纸：一张 33KB 的 JPEG，浅色主题=原图，深色主题=同一张图叠 CSS filter。
 // JPEG 已经是压缩格式，再 gzip 只省 1~2%，所以直接裸发、不禁缓存（换壁纸要重刷固件，
 // 但 URL 带版本号会破坏 <img> 与 canvas 的采样复用，保持简单）。
+// 品牌图标：96×96 调色板 PNG（4.8KB），品牌位和浏览器标签页共用一个文件。
+// 固件里不放 512px 的：那枚 62KB，只给 README 和社交预览图用。
+void handleLogo() {
+  server.sendHeader("Cache-Control", "public, max-age=86400");
+  server.setContentLength(LOGO_PNG_LEN);
+  server.send(200, "image/png", "");
+  server.sendContent((const char*)LOGO_PNG, LOGO_PNG_LEN);
+}
+
 void handleWallpaper() {
   server.sendHeader("Cache-Control", "public, max-age=86400");
   server.setContentLength(WALL_JPEG_LEN);

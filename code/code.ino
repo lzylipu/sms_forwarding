@@ -44,6 +44,7 @@ void setup() {
   server.on("/", handleRoot);
   server.on("/glass.js", handleGlassJs);   // 液态玻璃库（gzip，见 web_glass.h）
   server.on("/wallpaper.jpg", handleWallpaper);  // 液态玻璃背景壁纸（见 web_wall.h）
+  server.on("/logo.png", handleLogo);            // 品牌图标 + favicon（见 logo_png.h）
   server.on("/login", handleLogin);
   server.on("/logout", handleLogout);
   server.on("/provision", handleProvisionPage);
