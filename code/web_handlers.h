@@ -27,6 +27,7 @@ void handleProvision();
 void authSessionInvalidateAll();
 void handleRoot();
 void handleGlassJs();
+void handleWallpaper();
 void handleToolsPage();
 void handleSave();
 void handleQuery();

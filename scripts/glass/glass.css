@@ -1,33 +1,37 @@
 /* ===== 液态玻璃外壳 =====
    材质交给 WebGL 折射层，DOM 只负责排版；原来的 backdrop-filter 毛玻璃全部撤掉。
-   浅色=亮壁纸 + 深字，深色=压暗壁纸 + 白字，主题切换是真的换一套材质。 */
+   浅色=亮壁纸 + 深字，深色=同一张壁纸压暗 + 白字：两张主题靠 --lg-filter 拉开明暗差，
+   flash 里只放一张 30KB 的 JPEG（app 区只剩 360KB，放两张不划算）。 */
 :root{
-  --ink:#14243c;
-  --muted:rgba(20,36,60,.66);
-  --line:rgba(255,255,255,.46);
+  --ink:#191b1f;
+  --muted:rgba(25,27,31,.66);
+  --line:rgba(255,255,255,.62);
   --glass:transparent;
-  --fill:rgba(255,255,255,.34);
-  --field:rgba(255,255,255,.56);
-  --stage:#dfe8f2;
-  --lg-scrim:linear-gradient(180deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.06) 100%);
-  --lg-filter:saturate(1.04) brightness(1.04);
+  --fill:rgba(255,255,255,.22);
+  --field:rgba(255,255,255,.38);
+  --stage:#e8edf4;
+  /* 这两个值和 glass-init.js 里的 FILTER 常量必须一致：切换主题时 JS 会把同样的
+     值内联写到 <img> 上，绕开 getComputedStyle 晚一帧的问题。 */
+  --lg-filter:saturate(1.06) brightness(1.02);
 }
 :root[data-theme="dark"]{
-  --ink:#f7f8fb;
-  --muted:rgba(247,248,251,.72);
-  --line:rgba(255,255,255,.18);
-  --fill:rgba(255,255,255,.09);
-  --field:rgba(0,0,0,.26);
-  --stage:#050a14;
-  --lg-scrim:linear-gradient(180deg,rgba(3,7,16,.34) 0%,rgba(3,7,16,.56) 100%);
-  --lg-filter:saturate(.86) brightness(.56);
+  --ink:#f6f8fb;
+  --muted:rgba(243,246,251,.68);
+  --line:rgba(255,255,255,.16);
+  --fill:rgba(255,255,255,.08);
+  --field:rgba(0,0,0,.30);
+  --stage:#070a11;
+  --lg-filter:saturate(.80) brightness(.30);
 }
 body{background:var(--stage)}
 
-/* 舞台：运行时用 canvas 画出来的背景图 + 一层压暗，玻璃层采样的是这张图 */
+/* 舞台：一张真 <img>（库只采样 img，CSS 遮罩它看不见） */
 .lg-root{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.lg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:var(--lg-filter);transition:filter .45s ease}
-.lg-scrim{position:absolute;inset:0;background:var(--lg-scrim);transition:background .45s ease}
+.lg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:var(--lg-filter)}
+/* 压暗层不能是 DOM 元素：库会把它当成"静态子节点"用 html-to-image 抓一张缓存位图，
+   切主题后缓存还是旧主题那张 → 背景不跟着变暗，必须刷新页面才对。
+   所以明暗全交给 <img> 的 filter（库每次采样都读 filter，改了就生效）。 */
+.lg-scrim{display:none}
 .lg-layer{position:absolute;clip-path:inset(0)}
 .shell{position:relative;z-index:1}
 

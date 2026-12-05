@@ -236,11 +236,16 @@ sms_forwarding/
 │   ├── web_html.cpp         # 控制台页面（内联 CSS/JS，无 CDN）
 │   ├── web_pages_a.cpp      # 登录页 / 配网页
 │   ├── web_glass.h          # 自动生成：液态玻璃库 gzip 字节（scripts/gen_glass.py）
+│   ├── web_wall.h           # 自动生成：背景壁纸 JPEG 字节（scripts/gen_wallpaper_header.py）
 │   └── partitions.csv       # 双系统槽分区表
 ├── scripts/
 │   ├── package.sh           # 编译产物 → 单个 sms_forwarding.bin
 │   ├── gen_glass.py         # 重新生成 code/web_glass.h
-│   └── glass/               # liquidglass.js + glass-init.js + glass.css（改样式改这里）
+│   ├── gen_wallpaper.py     # 程序化生成 scripts/glass/wallpaper.jpg（33KB，无版权素材）
+│   ├── gen_wallpaper_header.py  # 壁纸 JPEG → code/web_wall.h
+│   ├── sync_glass_css.py    # glass.css → 三个页面字符串（改样式后必跑）
+│   ├── patch_glass_edge.py  # 给 liquidglass.js 打"去双层描边"补丁（幂等）
+│   └── glass/               # liquidglass.js + glass-init.js + glass.css + wallpaper.jpg（改样式改这里）
 ├── docs/
 │   ├── ARCHITECTURE.md      # 架构与模块说明
 │   ├── API.md               # HTTP 接口文档
@@ -264,9 +269,36 @@ CI（`.github/workflows/build.yml`）：
 - 每次 push 编译出 `sms_forwarding.bin` 作为 artifact
 - 打 `v*` tag → 创建 Release，**只挂这一个 `.bin`**（下载即可 `0x0` 直刷）
 
+改界面的正确顺序（漏一步就是"改了代码但页面没变"）：
+
+```bash
+# 1. 改样式：scripts/glass/glass.css（唯一源，别直接改 .cpp 里的 CSS）
+python3 scripts/sync_glass_css.py        # → 刷进 3 个页面字符串
+# 2. 改材质参数/逻辑：scripts/glass/glass-init.js
+python3 scripts/gen_glass.py             # → code/web_glass.h（gzip）
+# 3. 改壁纸：scripts/gen_wallpaper.py
+python3 scripts/gen_wallpaper_header.py  # → code/web_wall.h
+# 4. 库本身有 bug：patch_glass_edge.py（幂等），再回到第 2 步
+```
+
 ---
 
 ## 🔧 故障排查 / Troubleshooting
+
+### 界面踩坑记录（液态玻璃）
+
+| 现象 | 真正的原因 | 改法 |
+|---|---|---|
+| 侧栏右边缘一条**刺眼的白边**，左/上/下都没有 | 不是 CSS 边框。玻璃 SHADER 在斜面处按 `refraction` 偏移采样，侧栏窄、右边缘正好越过采样边界，最后一截被画成 3px 纯白（255）不透明像素。把 `refraction` 调 0 白边立刻消失，`edgeHighlight` 怎么扫都扫不掉——**先怀疑 refraction，再怀疑 edgeHighlight** | 侧栏单独降到 `refraction:1.5`（面板保持 3.4），再把 `edgeHighlight` 从 0.45 收到 0.15（深色 0.18）。峰值 255 → 205，和左/上边缘的 208 平齐 |
+| 边缘像"双层描边"、里面一道细黑线 | 库默认 `innerStroke` + `rim` + `innerGlow` + 被裁的投影垫片叠了四层 | `scripts/patch_glass_edge.py`（幂等）：`innerStroke=0`、描边带限宽 12px、rim 2.5px ×0.60、内发光 3px |
+| 切主题**先闪一下白**（亮切暗）或**先黑一下** | ① 壁纸 `filter` 上有 CSS `transition`，中间帧被烘进 canvas；② `getComputedStyle(img).filter` 在 `data-theme` 翻转后**慢一帧** | 去掉 transition；JS 里把 filter 内联到 `<img>`，并让库 `mediaEl.style.filter || computed.filter` 优先读内联值 |
+| 切主题颜色**压根不变**，必须刷新才生效 | 全屏压暗层 `.lg-scrim` 是个 DOM 元素，被库当成静态子节点 html-to-image 缓存成位图，改 CSS 变量不会让它失效 | 删掉这个 div（`display:none`），所有压暗都走 `<img>` 的 filter。验收方式：切主题后的截图 **vs 全新加载同一主题**，逐像素差 < 0.05 |
+| 手机上点选项卡"不跟手" | 页面里有两个 `<script>` 各自 `new LiquidGlass()` → 12 张画布、每帧画两遍 | 只加载一个 bundle；导航点击只 `mark()` 矩形变了的那个透镜，空闲 1 秒应 0 次重绘 |
+| 改了 `glass.css` 页面没变化 | CSS 是内联在三个 `.cpp` 的 raw string 里，不是独立文件 | `python3 scripts/sync_glass_css.py` |
+| 浅色主题"亮瞎眼" | 照片壁纸被硬提亮，天光本来就 230，再乘 1.35 就削平到 255 | 用 `tone_map(lo,hi)` 压进固定亮度带，别用 `brightness` 乘法 |
+| 面板像"罩了一层白纱"、背景糊 | `blurAmount` 过大（0.10 在大面板上糊掉整张壁纸） | 大面板 0.05，细条（导航/顶栏）0.07~0.09 |
+
+### 运行问题
 
 | 现象 / Issue | 原因与解决 / Cause & Fix |
 |---|---|

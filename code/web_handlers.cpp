@@ -1,6 +1,7 @@
 #include "web_handlers.h"
 #include "web_html.h"
 #include "web_glass.h"
+#include "web_wall.h"
 #include "config.h"
 #include "modem.h"
 #include "push.h"
@@ -351,6 +352,17 @@ void handleGlassJs() {
   server.send(200, "text/javascript; charset=utf-8", "");
   server.sendContent((const char*)GLASS_JS_GZ, GLASS_JS_GZ_LEN);
 }
+
+// 液态玻璃背景壁纸：一张 33KB 的 JPEG，浅色主题=原图，深色主题=同一张图叠 CSS filter。
+// JPEG 已经是压缩格式，再 gzip 只省 1~2%，所以直接裸发、不禁缓存（换壁纸要重刷固件，
+// 但 URL 带版本号会破坏 <img> 与 canvas 的采样复用，保持简单）。
+void handleWallpaper() {
+  server.sendHeader("Cache-Control", "public, max-age=86400");
+  server.setContentLength(WALL_JPEG_LEN);
+  server.send(200, "image/jpeg", "");
+  server.sendContent((const char*)WALL_JPEG, WALL_JPEG_LEN);
+}
+
 
 void handleRoot() {
   // 还没配网（首次开机或配网失败）时，根路径直接进配网页，不让用户面对一堆用不上的面板

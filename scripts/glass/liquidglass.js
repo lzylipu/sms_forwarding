@@ -1307,10 +1307,11 @@ void main() {
 
 	// \u2500\u2500 Anti-aliased mask \u2500\u2500
 	float mask = 1.0 - smoothstep(-1.5, 0.5, sdf);
+	mask *= smoothstep(0.0, 1.6, -sdf); // hairline-patch: 最外 1.6px 渐隐
 
 	float maxD = min(half_.x, half_.y);
 	float inside = -sdf;
-	float edge = smoothstep(maxD * 0.35, 0.0, inside);
+	float edge = smoothstep(min(maxD * 0.35, 12.0), 0.0, inside); // hairline-patch: 过渡封顶 12px
 
 	// \u2500\u2500 Surface normal (top surface) via bevel height field \u2500\u2500
 	float zR = u_zRadius;
@@ -1409,14 +1410,13 @@ void main() {
 
 	// \u2500\u2500 Inner border / stroke highlight \u2500\u2500
 	float borderWidth = 1.5;
-	float innerStroke = smoothstep(-borderWidth - 1.0, -borderWidth, sdf)
-	                  * (1.0 - smoothstep(-1.0, 0.0, sdf));
+	float innerStroke = 0.0; // hairline-patch: 去掉第二条内描边
 	float topBias = 0.5 + 0.5 * (-v_localPx.y / half_.y);
 	innerStroke *= (0.4 + 0.6 * topBias);
 
 	// \u2500\u2500 Edge highlight & inner glow \u2500\u2500
-	float rim = edge * u_edgeHL * 0.22;
-	float innerGlow = smoothstep(5.0, 0.0, -sdf) * u_edgeHL * 0.15;
+	float rim = smoothstep(2.5, 0.0, inside) * u_edgeHL * 0.60; // hairline-patch
+	float innerGlow = smoothstep(3.0, 0.0, inside) * u_edgeHL * 0.10; // hairline-patch
 
 	// \u2500\u2500 Environment-like reflection (fake) \u2500\u2500
 	float envRefl = (N.y * 0.5 + 0.5) * fres * 0.08;
@@ -2719,7 +2719,10 @@ var LiquidGlass = class _LiquidGlass {
     // "没压暗"的亮壁纸，而周围的背景已经暗了——表现就是切暗色后，压在壁纸最亮
     // 区域上的那块玻璃（移动端导航底板）死活不变暗。
     const computed = getComputedStyle(child);
-    const cssFilter = computed.filter;
+    // 主题切换时 getComputedStyle 里 filter 的更新会晚一帧（Chrome 缓存了
+    // filter 的 computed value），而内联样式是立刻可读的。glass-init 切换主题时
+    // 会先把新滤镜内联写到壁纸 <img> 上，这里优先用它，保证那一帧画的就是新主题。
+    const cssFilter = mediaEl.style.filter || computed.filter;
     const applyFilter = cssFilter && cssFilter !== "none";
     if (applyFilter) {
       try {

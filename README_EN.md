@@ -223,8 +223,17 @@ sms_forwarding/
 │   ├── web_handlers.cpp/.h  # routes, session auth, chunked rendering
 │   ├── web_html.cpp         # console page (inline CSS/JS, no CDN)
 │   ├── web_pages_a.cpp      # login + provisioning pages
+│   ├── web_glass.h          # generated: liquid-glass bundle, gzip (scripts/gen_glass.py)
+│   ├── web_wall.h           # generated: wallpaper JPEG bytes (scripts/gen_wallpaper_header.py)
 │   └── partitions.csv       # dual app slot layout
-├── scripts/package.sh       # build output → single sms_forwarding.bin
+├── scripts/
+│   ├── package.sh           # build output → single sms_forwarding.bin
+│   ├── gen_glass.py         # regenerate code/web_glass.h
+│   ├── gen_wallpaper.py     # procedurally draw scripts/glass/wallpaper.jpg (33 KB)
+│   ├── gen_wallpaper_header.py  # wallpaper JPEG → code/web_wall.h
+│   ├── sync_glass_css.py    # glass.css → the three page strings (run after any style edit)
+│   ├── patch_glass_edge.py  # strip double-stroke edges in liquidglass.js (idempotent)
+│   └── glass/               # liquidglass.js + glass-init.js + glass.css + wallpaper.jpg
 ├── docs/
 │   ├── ARCHITECTURE.md      # architecture notes
 │   ├── API.md               # HTTP API reference
