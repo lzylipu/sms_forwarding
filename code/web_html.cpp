@@ -373,7 +373,7 @@ pre{background:var(--field)}
           <div class="field"><label>端口</label><input name="smtpPort" value="%SMTP_PORT%" placeholder="465"></div>
         </div>
         <div class="two">
-          <div class="field"><label>账号</label><input name="smtpUser" value="%SMTP_USER%" placeholder="you@qq.com" autocomplete="off"></div>
+          <div class="field"><label>账号</label><input name="smtpUser" value="%SMTP_USER%" placeholder="you@example.com" autocomplete="off"></div>
           <div class="field"><label>授权码</label><input name="smtpPass" type="password" value="" placeholder="留空表示不修改" autocomplete="new-password"></div>
         </div>
         <div class="field"><label>接收邮箱</label><input name="smtpSendTo" value="%SMTP_SEND_TO%" placeholder="to@example.com"></div>
