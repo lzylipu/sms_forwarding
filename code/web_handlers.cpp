@@ -544,6 +544,10 @@ void handleFlightMode() {
   if (!checkAuth()) return;
   
   String action = server.arg("action");
+  if (action != "query" && server.method() != HTTP_POST) {
+    server.send(405, "application/json", "{\"success\":false,\"message\":\"写操作必须使用 POST\"}");
+    return;
+  }
   String json = "{";
   bool success = false;
   String message = "";
@@ -1285,6 +1289,13 @@ void handleLog() {
 void handleModem() {
   if (!checkAuth()) return;
 
+  String action = server.arg("action");
+  bool readOnly = (action == "signal" || action == "ati" || action == "operator" || action == "imei");
+  if (!readOnly && server.method() != HTTP_POST) {
+    server.send(405, "application/json", "{\"success\":false,\"message\":\"写操作必须使用 POST\"}");
+    return;
+  }
+
   // 防止重入：modemInit() 内部会调 server.handleClient()，
   // 若浏览器超时重试会导致嵌套调用，最终拖垮 WiFi
   static bool busy = false;
@@ -1294,7 +1305,6 @@ void handleModem() {
   }
   busy = true;
 
-  String action = server.arg("action");
   String json = "{";
   bool success = false;
   String message = "";
@@ -1448,6 +1458,10 @@ void handleWifi() {
                 "{\"success\":false,\"needLogin\":true,\"message\":\"需要登录\"}");
     return;
   }
+  if (action != "scan" && server.method() != HTTP_POST) {
+    server.send(405, "application/json", "{\"success\":false,\"message\":\"写操作必须使用 POST\"}");
+    return;
+  }
 
   // ---- 扫描附近 WiFi ----
   if (action == "scan") {
@@ -1570,6 +1584,10 @@ void handleInboxDelete() {
 void handleSystem() {
   if (!checkAuth()) return;
 
+  if (server.method() != HTTP_POST) {
+    server.send(405, "application/json", "{\"success\":false,\"message\":\"系统控制必须使用 POST\"}");
+    return;
+  }
   String action = server.arg("action");
   if (action == "restart") {
     // 整机重启 — 先响应浏览器再重启，防止浏览器超时重试

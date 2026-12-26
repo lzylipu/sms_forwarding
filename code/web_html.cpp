@@ -601,6 +601,7 @@ function api(u,o){
   });
 }
 function getJSON(u){return api(u).then(function(r){return r.json()});}
+function postJSON(u,body){return api(u,{method:'POST',body:body}).then(function(r){return r.json()});}
 
 var TITLES={home:1,inbox:1,push:1,email:1,admin:1,net:1,wifi:1,modem:1,log:1,fw:1,account:1};
 var cur='home';
@@ -736,14 +737,14 @@ function save(ev,formId,rid){
 function wifiRestart(){
   if(!confirm('重新连接当前 WiFi？页面会短暂中断。'))return;
   res('wifiResult','info','正在重连…');
-  getJSON('/wifi?action=restart').then(function(d){res('wifiResult',d.success?'ok':'bad',esc(d.message));})
+  postJSON('/wifi?action=restart').then(function(d){res('wifiResult',d.success?'ok':'bad',esc(d.message));})
   .catch(function(){res('wifiResult','info','已发起重连，约 10 秒后刷新页面');});
 }
 function toAp(){
   if(!confirm('开热点配网？设备会显示 SMS-FWD-XXXX 热点（无密码），手机连上后访问 192.168.4.1 配置。'))return;
-  getJSON('/wifi?action=ap').then(function(d){res('wifiResult',d.success?'ok':'bad',esc(d.message));if(d.ssid)$('apName').textContent=d.ssid;});
+  postJSON('/wifi?action=ap').then(function(d){res('wifiResult',d.success?'ok':'bad',esc(d.message));if(d.ssid)$('apName').textContent=d.ssid;});
 }
-function stopAp(){if(!confirm('关闭热点并连回已保存的 WiFi？'))return;getJSON('/wifi?action=sta').then(function(d){res('wifiResult',d.success?'ok':'bad',esc(d.message));poll();});}
+function stopAp(){if(!confirm('关闭热点并连回已保存的 WiFi？'))return;postJSON('/wifi?action=sta').then(function(d){res('wifiResult',d.success?'ok':'bad',esc(d.message));poll();});}
 function scanWifi(){
   var box=$('wifiList');box.innerHTML='<div class="empty">扫描中…</div>';
   getJSON('/wifi?action=scan').then(function(d){
@@ -762,14 +763,15 @@ function setWifi(){
   if(!confirm('保存后设备重启并连接「'+s+'」，确定？'))return;
   res('wifiSetResult','info','正在保存…');
   var b=new URLSearchParams();b.append('action','set');b.append('ssid',s);b.append('pass',p);
-  getJSON('/wifi?'+b.toString()).then(function(d){res('wifiSetResult',d.success?'ok':'bad',esc(d.message));})
+  postJSON('/wifi?'+b.toString()).then(function(d){res('wifiSetResult',d.success?'ok':'bad',esc(d.message));})
   .catch(function(){res('wifiSetResult','info','设备正在重启，约 30 秒后刷新');});
 }
 
 function modemAct(a){
   if(a==='hardreset'&&!confirm('硬重启会断开模组供电约 10 秒，确定？'))return;
   res('modemResult','info','执行中…');
-  getJSON('/modem?action='+a).then(function(d){
+  var readOnly=(a==='signal'||a==='ati'||a==='operator'||a==='imei');
+  (readOnly?getJSON('/modem?action='+a):postJSON('/modem?action='+a)).then(function(d){
     var t=(d.message||'');
     res('modemResult',d.success?'ok':'bad',esc(t));
     if($('modemOut'))$('modemOut').textContent=t;
@@ -778,7 +780,7 @@ function modemAct(a){
   }).catch(function(){res('modemResult','bad','请求失败');});
 }
 function queryFlight(){getJSON('/flight?action=query').then(function(d){res('modemResult','ok','飞行模式：'+(d.flight?'开':'关'));}).catch(function(){});}
-function toggleFlight(){if(!confirm('切换飞行模式？开启期间无法收发短信。'))return;getJSON('/flight?action=toggle').then(function(d){res('modemResult','ok','飞行模式：'+(d.flight?'开':'关'));}).catch(function(){});}
+function toggleFlight(){if(!confirm('切换飞行模式？开启期间无法收发短信。'))return;postJSON('/flight?action=toggle').then(function(d){res('modemResult','ok','飞行模式：'+(d.flight?'开':'关'));}).catch(function(){});}
 
 function doPing(){
   var host=$('pingHost').value.trim()||'223.5.5.5',cnt=$('pingCnt').value.trim()||'4';
@@ -836,7 +838,7 @@ function waitBack(){
 
 function sysRestart(){
   if(!confirm('重启设备？约 30 秒后恢复。'))return;
-  api('/system?action=restart').then(function(){res('homeResult','info','设备正在重启，约 30 秒后刷新页面');}).catch(function(){});
+  postJSON('/system?action=restart').then(function(){res('homeResult','info','设备正在重启，约 30 秒后刷新页面');}).catch(function(){});
 }
 function logout(){fetch('/logout').then(function(){location.href='/login'}).catch(function(){location.href='/login'});}
 function toggleChannel(i){var c=$('channel'+i),k=$('push'+i+'en');if(!c||!k)return;c.classList.toggle('enabled',k.checked);}
